@@ -1,30 +1,32 @@
 ## Generators
 Current understanding:
-* No generator includes threshold effects
 * Babayaga 
-   * simulates correctly radiative mu+mu- production; computes cross section for the specified kinematic cuts
+   * simulates correctly mu+mu- production; computes cross section for the specified kinematic cuts
+   * Does not include threshold effects according to C. Calame [eq. (2) in http://arXiv:0904.2225]
    * Treatment of weights to be understood
-   * Radiative events included
+   * Radiative events can be generated
    * Simulates gammagamma (in case we want to use that for  relative normalization)
-   * Unstable behaviour when simulating Bhaba with our kinematics (small angles in the c.m. frame); did not manage to sort it out with the author.
+   * Bhabha can be simulated with cuts on the angle in the c.m. frame. Going to small angles in the c.m. frame results in unstable behaviour (xs divergence), which may be a problem to simulate the full contribution of radiative bhabha as a background to using gammagamma for normalization in the cross-section measurement.
 * Whizard 
-   * Simulates mumu and bhabha (but not radiative). TBC: are angular cuts implicit?
-   * Cross section: not clear how to get it (if it is possible)
+   * Simulates mumu and bhabha, including NLO (+1g). 
+   * Threshold effects included?
+   * Predicted cross section is larger than the one from Babayaga (both LO and NLO) - to be understood
 * Camilla’s fastsim
-   * Includes energy loss in target, kinematics of mu+mu- production, energy loss in air after target and detectors (?)
+   * Includes energy loss in target, kinematics of mu+mu- production, energy loss in air after target and detectors
    * configurable emittance of incoming beam
-   * Simple model for digitization (smearings, efficiency loss due to overlapping clusters) and track fit 
-   * Computation of true, and reconstructed raw/corrected emittance
+   * Simple model for simulated hits (smearings, efficiency loss due to overlapping clusters), track fit and vertex constraint
+   * Computation of true and reconstructed, raw/corrected emittance
 
 To be done:
-* Check x-section from Babayaga (and possibly Whizard); understand weights
-* Understand better what cuts are applied by Whizard for bhabha and if a comparison with babayaga is possible for cuts where it does not become unstable
-* Would be nice to understand if threshold effects can be modelled/parametrized
+* Compare kin distributions for mu and additional gamma between Babayaga and Whizard
+* Understand difference in x-section coming from Babayaga and Whizard for LO and NLO. 
+* Understand better what cuts are applied by Whizard for Bhabha and if a comparison with Babayaga is possible (which cuts?)
+* Understand if threshold effects can be modelled/parametrized on top of prediction
 
 ## GEANT Simulation
 ### Filter for signal
-* Develop a filter to select muon pair production events in e+ particle gun, in order to have a decent efficiency for generating mumu events
-* Muon pair production modelled by GEANT takes into account energy loss of e+ while crossing the target  and the consequent decrease in cross section. However the cross section dependence is probably modelled in an approximate way, and radiative events (mumugamma) are likely not present.  A comparison with dedicated generators like Babayaga would be useful. Given that the effective sqrt(s) varies because of energy loss a possible strategy could be:
+* Develop a filter to select muon pair production events in e+ particle gun, in order to have a decent efficiency for generating mumu events [SR: done-being tested]
+* Muon pair production modeled by GEANT takes into account energy loss of e+ while crossing the target and the consequent decrease in cross section. The cross-section is computed at Born level including SSS threshold enhancement [[link](https://geant4-userdoc.web.cern.ch/UsersGuides/PhysicsReferenceManual/BackupVersions/V10.6c/html/electromagnetic/electron_incident/AnnihiToMuPair.html)]. Additional photons are not simulated (TBC). A comparison with NLO generators like Babayaga would be useful. Given that the effective sqrt(s) varies because of energy loss a possible strategy could be:
    * Produce babayaga samples at different energies around threshold
    * Produce GEANT filtered samples at corresponding energies with a thin target so that energy loss can be neglected (even without detectors for this study). Compare the rate of production with that predicted by the corresponding babayaga cross section. In case of differences, weights could be extracted to reweight GEANT events.
 Kinematics should also match those from the corresponding Bagayaga sample, except for the presence of additional photons (probably a negligible effect, to be checked)
